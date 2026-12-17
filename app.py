@@ -3,7 +3,7 @@ import os
 
 from flask import Flask, jsonify
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 
 app = Flask(__name__)
 
@@ -30,7 +30,7 @@ def feature_on(name):
 
 def available_seats():
     """예약되지 않은 좌석만 고른다."""
-    return [seat for seat in SEATS if not seat["reserved"]]
+    return [seat for seat in SEATS]
 
 
 @app.get("/health")
