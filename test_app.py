@@ -29,3 +29,18 @@ def test_seats_lists_only_available_seats(client):
 def test_reserved_seats_are_not_listed(client):
     ids = {seat["id"] for seat in client.get("/seats").get_json()["seats"]}
     assert ids.isdisjoint({"A2", "B2"})
+
+
+# 기능 깃발은 켜짐·꺼짐 두 갈래를 모두 검사한다.
+def test_floor_hidden_when_flag_off(client, monkeypatch):
+    monkeypatch.delenv("FEATURE_SEAT_FLOOR", raising=False)
+    seats = client.get("/seats").get_json()["seats"]
+    assert all("floor" not in seat for seat in seats)
+
+
+def test_floor_shown_when_flag_on(client, monkeypatch):
+    monkeypatch.setenv("FEATURE_SEAT_FLOOR", "on")
+    seats = client.get("/seats").get_json()["seats"]
+    assert [(s["id"], s["floor"]) for s in seats] == [
+        ("A1", 1), ("A3", 1), ("B1", 2), ("B3", 2),
+    ]
